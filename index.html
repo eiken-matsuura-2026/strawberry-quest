@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>松浦いちご狩りQUEST | モリヤマファーム</title>
+  <style>
+    /* ========================================================================
+       デザインシステム：いちごの赤・葉の緑・アイボリーを基調とした観光農園UI
+       ======================================================================== */
+    :root {
+      --bg-ivory: #FAF7F2;          /* 温かみのあるアイボリー背景 */
+      --surface-white: #FFFFFF;     /* カード背景 */
+      --strawberry-red: #C83E4D;    /* 完熟いちごの赤 */
+      --strawberry-dark: #A32D3A;   /* 押下時の濃い赤 */
+      --strawberry-soft: #FDF2F3;   /* 淡いいちご色 */
+      --leaf-green: #3A6B4C;        /* いちごの葉・ヘタの緑 */
+      --leaf-soft: #EEF4F0;         /* 淡いリーフグリーン */
+      --accent-gold: #C49038;       /* 認定証・達成バッジの上品なゴールド */
+      --text-main: #2B2422;         /* 読みやすいダークチャコール */
+      --text-sub: #695C58;          /* 補足説明用グレーブラウン */
+      --border-warm: #E5DDD2;       /* 柔らかい境界線 */
+      --shadow-card: 0 4px 16px rgba(43, 36, 34, 0.06);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-ivory);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .app-container {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 18px 44px;
+    }
+
+    /* ヘッダー */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0 14px;
+      border-bottom: 1px solid var(--border-warm);
+      margin-bottom: 14px;
+    }
+
+    .brand-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-farm {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--leaf-green);
+      letter-spacing: 0.06em;
+    }
+
+    .brand-app {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .btn-lang-pill {
+      background: var(--surface-white);
+      border: 1.5px solid var(--border-warm);
+      color: var(--text-main);
+      border-radius: var(--radius-pill);
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 全体進行ステップバー */
+    .quest-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-white);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-pill);
+      padding: 6px 14px;
+      margin-bottom: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .stepper-step {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stepper-step.active {
+      color: var(--strawberry-red);
+      font-weight: 800;
+    }
+
+    .stepper-step.done {
+      color: var(--leaf-green);
+    }
+
+    /* 画面切り替えアニメーション */
+    .screen {
+      display: none;
+      animation: screenEnter 0.32s ease-out forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes screenEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* カード */
+    .card {
+      background: var(--surface-white);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-warm);
+      margin-bottom: 16px;
+    }
+
+    /* 農園ビジュアル枠（後から写真URLに差し替え可能） */
+    .hero-visual-box {
+      background: linear-gradient(135deg, var(--leaf-soft) 0%, var(--strawberry-soft) 100%);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 24px 16px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .strawberry-mark {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--leaf-green);
+      background: var(--leaf-soft);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      font-size: 25px;
+      line-height: 1.35;
+      margin: 0 0 10px;
+      font-weight: 800;
+    }
+
+    h2 {
+      font-size: 20px;
+      line-height: 1.4;
+      margin: 0 0 12px;
+      font-weight: 800;
+    }
+
+    .catchcopy {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--strawberry-red);
+      margin: 0 0 12px;
+    }
+
+    .desc-text {
+      font-size: 15px;
+      color: var(--text-sub);
+      margin: 0 0 16px;
+    }
+
+    /* ボタン群（高齢者・子どもでも押しやすい56px以上） */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 17px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.2s ease;
+      text-decoration: none;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background-color: var(--strawberry-red);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(200, 62, 77, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--strawberry-dark);
+    }
+
+    .btn-green {
+      background-color: var(--leaf-green);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(58, 107, 76, 0.22);
+    }
+
+    .btn-outline {
+      background-color: var(--surface-white);
+      color: var(--text-main);
+      border: 2px solid var(--border-warm);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-sub);
+      min-height: 46px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 言語カードボタン */
+    .lang-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 70px;
+      padding: 14px;
+      background: var(--surface-white);
+      border: 2px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: border-color 0.18s, background-color 0.18s;
+    }
+
+    .lang-option:hover, .lang-option:active {
+      border-color: var(--strawberry-red);
+      background: var(--strawberry-soft);
+    }
+
+    .lang-option-main {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .lang-option-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    /* プログレスバー */
+    .progress-box {
+      margin-bottom: 18px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--leaf-green);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #E8E0D5;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--leaf-green), var(--strawberry-red));
+      border-radius: var(--radius-pill);
+      transition: width 0.3s ease;
+    }
+
+    /* 選択肢ボタン */
+    .quiz-choice {
+      width: 100%;
+      text-align: left;
+      padding: 16px 18px;
+      min-height: 60px;
+      background: var(--surface-white);
+      border: 2px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-choice.selected {
+      border-color: var(--strawberry-red);
+      background: var(--strawberry-soft);
+      color: var(--strawberry-dark);
+      font-weight: 800;
+    }
+
+    .radio-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border-warm);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quiz-choice.selected .radio-circle {
+      border-color: var(--strawberry-red);
+      background: var(--strawberry-red);
+    }
+
+    .quiz-choice.selected .radio-circle::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    /* 診断結果カード */
+    .result-hero {
+      text-align: center;
+      padding: 20px 16px;
+      background: linear-gradient(180deg, var(--strawberry-soft) 0%, #FFFFFF 100%);
+      border-radius: var(--radius-md);
+      border: 1.5px solid #F3CFD3;
+      margin-bottom: 18px;
+    }
+
+    .result-variety {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin: 4px 0 8px;
+    }
+
+    .result-type-pill {
+      display: inline-block;
+      background: var(--strawberry-red);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 5px 16px;
+      border-radius: var(--radius-pill);
+    }
+
+    .detail-block {
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed var(--border-warm);
+    }
+
+    .detail-block:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .detail-title {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--leaf-green);
+      margin-bottom: 4px;
+    }
+
+    .detail-body {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-main);
+    }
+
+    /* 認定証フレーム（主役として引き立てるデザイン） */
+    .certificate-showcase {
+      background: #F4EFE6;
+      border: 2px solid var(--accent-gold);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .certificate-img-wrapper {
+      position: relative;
+      cursor: zoom-in;
+    }
+
+    .certificate-img {
+      width: 100%;
+      height: auto;        /* 縦横比を維持 */
+      object-fit: contain; /* トリミングしない */
+      display: block;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      background: #fff;
+    }
+
+    .zoom-hint-badge {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .cert-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .cert-action-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .btn-cert-sub {
+      min-height: 48px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      font-weight: 800;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--border-warm);
+      background: var(--surface-white);
+      color: var(--text-main);
+    }
+
+    .save-guide-box {
+      background: var(--leaf-soft);
+      border-left: 4px solid var(--leaf-green);
+      padding: 11px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-main);
+      margin-top: 12px;
+      text-align: left;
+    }
+
+    /* 注意事項ボックス */
+    .notice-banner {
+      background: #FFF9EC;
+      border: 1.5px solid #EBD298;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #5C4310;
+      margin-bottom: 16px;
+    }
+
+    /* コース選択ボタン */
+    .course-option-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      min-height: 64px;
+      padding: 16px 18px;
+      background: var(--surface-white);
+      border: 2px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .course-option-btn:hover, .course-option-btn:active {
+      border-color: var(--leaf-green);
+      background: var(--leaf-soft);
+    }
+
+    .course-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .course-goal-tag {
+      background: var(--strawberry-soft);
+      color: var(--strawberry-red);
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      margin-left: 8px;
+    }
+
+    /* カウンター */
+    .counter-card {
+      background: var(--strawberry-soft);
+      border: 2px solid #F2CDD1;
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      text-align: center;
+      margin: 14px 0;
+    }
+
+    .counter-val {
+      font-size: 64px;
+      font-weight: 900;
+      color: var(--strawberry-red);
+      line-height: 1.1;
+      margin: 4px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .counter-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1.35fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-step {
+      min-height: 64px;
+      border-radius: var(--radius-md);
+      font-size: 22px;
+      font-weight: 900;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-step:active {
+      transform: scale(0.96);
+    }
+
+    .btn-step-minus {
+      background: #EAE4DA;
+      color: var(--text-main);
+    }
+
+    .btn-step-plus1 {
+      background: var(--strawberry-red);
+      color: #fff;
+    }
+
+    .btn-step-plus5 {
+      background: var(--leaf-green);
+      color: #fff;
+    }
+
+    .batch-input-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #F6F2EB;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+    }
+
+    .batch-number-input {
+      width: 112px;
+      height: 48px;
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+      border: 2px solid var(--border-warm);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    /* 達成結果ヒーロー */
+    .clear-banner {
+      text-align: center;
+      padding: 26px 16px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #FFF8EB 0%, #FDF2F3 100%);
+      border: 2px solid var(--accent-gold);
+      margin-bottom: 18px;
+    }
+
+    .clear-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--strawberry-red);
+      letter-spacing: 0.04em;
+      margin: 4px 0 8px;
+    }
+
+    /* 最終結果テーブル */
+    .record-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .record-table tr {
+      border-bottom: 1px solid var(--border-warm);
+    }
+
+    .record-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .record-table th {
+      text-align: left;
+      padding: 12px 8px 12px 0;
+      font-size: 13.5px;
+      color: var(--text-sub);
+      font-weight: 700;
+      width: 42%;
+    }
+
+    .record-table td {
+      text-align: right;
+      padding: 12px 0 12px 8px;
+      font-size: 15.5px;
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    .footnote {
+      font-size: 12px;
+      color: var(--text-sub);
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    /* 拡大表示ライトボックスモーダル */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 20, 18, 0.86);
+      z-index: 1000;
+      padding: 20px 14px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      background: var(--surface-white);
+      border-radius: var(--radius-lg);
+      max-width: 520px;
+      width: 100%;
+      padding: 18px;
+      margin: auto;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- ヘッダー -->
+    <header class="top-bar">
+      <div class="brand-info">
+        <span class="brand-farm" id="ui-farm-name">モリヤマファーム</span>
+        <span class="brand-app" id="ui-app-name">松浦いちご狩りQUEST</span>
+      </div>
+      <button type="button" class="btn-lang-pill" id="ui-lang-btn" onclick="openLanguageScreen()">
+        Language / 言語
+      </button>
+    </header>
+
+    <!-- 全体進行インジケーター -->
+    <nav class="quest-stepper" id="quest-stepper" aria-label="Progress">
+      <span class="stepper-step" id="step-ind-1">1. 診断</span>
+      <span>›</span>
+      <span class="stepper-step" id="step-ind-2">2. 認定証</span>
+      <span>›</span>
+      <span class="stepper-step" id="step-ind-3">3. QUEST</span>
+      <span>›</span>
+      <span class="stepper-step" id="step-ind-4">4. 記録</span>
+    </nav>
+
+    <!-- STEP 1：言語選択 -->
+    <section id="screen-lang" class="screen active">
+      <div class="card">
+        <div class="hero-visual-box">
+          <svg class="strawberry-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 14C20 14 13 23 15 36C17 48 27 57 32 58C37 57 47 48 49 36C51 23 44 14 32 14Z" fill="#C83E4D"/>
+            <path d="M32 15C26 9 18 10 15 14C20 15 24 17 27 19C29 17 31 16 32 15Z" fill="#3A6B4C"/>
+            <path d="M32 15C38 9 46 10 49 14C44 15 40 17 37 19C35 17 33 16 32 15Z" fill="#3A6B4C"/>
+            <path d="M32 6V16" stroke="#3A6B4C" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="25" cy="27" r="1.5" fill="#F9E5B8"/>
+            <circle cx="39" cy="27" r="1.5" fill="#F9E5B8"/>
+            <circle cx="32" cy="33" r="1.5" fill="#F9E5B8"/>
+            <circle cx="24" cy="39" r="1.5" fill="#F9E5B8"/>
+            <circle cx="40" cy="39" r="1.5" fill="#F9E5B8"/>
+            <circle cx="32" cy="46" r="1.5" fill="#F9E5B8"/>
+          </svg>
+          <div style="font-size:13px; font-weight:800; color:var(--leaf-green); letter-spacing:0.05em;">
+            MORIYAMA FARM — MATSUURA, NAGASAKI
+          </div>
+        </div>
+
+        <h1 style="text-align:center; font-size:21px; margin-bottom:18px;">
+          言語を選択してください<br>
+          <span style="font-size:15px; font-weight:700; color:var(--text-sub);">Select Language / 请选择语言</span>
+        </h1>
+
+        <div class="stack">
+          <button type="button" class="lang-option" onclick="chooseLanguage('ja')">
+            <span class="lang-option-main">日本語</span>
+            <span class="lang-option-sub">Japanese</span>
+          </button>
+          <button type="button" class="lang-option" onclick="chooseLanguage('en')">
+            <span class="lang-option-main">English</span>
+            <span class="lang-option-sub">英語</span>
+          </button>
+          <button type="button" class="lang-option" onclick="chooseLanguage('zh')">
+            <span class="lang-option-main">简体中文</span>
+            <span class="lang-option-sub">Simplified Chinese</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2：オープニング -->
+    <section id="screen-opening" class="screen">
+      <div class="card">
+        <div class="hero-visual-box">
+          <svg class="strawberry-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 14C20 14 13 23 15 36C17 48 27 57 32 58C37 57 47 48 49 36C51 23 44 14 32 14Z" fill="#C83E4D"/>
+            <path d="M32 15C26 9 18 10 15 14C20 15 24 17 27 19C29 17 31 16 32 15Z" fill="#3A6B4C"/>
+            <path d="M32 15C38 9 46 10 49 14C44 15 40 17 37 19C35 17 33 16 32 15Z" fill="#3A6B4C"/>
+            <circle cx="25" cy="27" r="1.5" fill="#F9E5B8"/>
+            <circle cx="39" cy="27" r="1.5" fill="#F9E5B8"/>
+            <circle cx="32" cy="33" r="1.5" fill="#F9E5B8"/>
+            <circle cx="24" cy="39" r="1.5" fill="#F9E5B8"/>
+            <circle cx="40" cy="39" r="1.5" fill="#F9E5B8"/>
+            <circle cx="32" cy="46" r="1.5" fill="#F9E5B8"/>
+          </svg>
+          <span class="tag-pill" style="margin:0;" id="ui-open-farm">モリヤマファーム</span>
+        </div>
+
+        <h1 id="ui-open-title">松浦いちご狩りQUEST</h1>
+        <p class="catchcopy" id="ui-open-catch">あなたにぴったりのいちごを見つけよう。</p>
+        <p class="desc-text" id="ui-open-desc">5つの質問に答えて、あなたの相棒いちごを見つけよう！オリジナル認定証を手に入れたら、いちご狩りQUESTに挑戦！</p>
+
+        <div class="stack" style="margin-top:20px;">
+          <button type="button" class="btn btn-primary" id="ui-btn-start" onclick="startDiagnosis()">
+            QUEST START
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3：いちご人格診断（全5問） -->
+    <section id="screen-quiz" class="screen">
+      <div class="card">
+        <div class="progress-box">
+          <div class="progress-header">
+            <span id="ui-quiz-step-text">質問 1 / 5</span>
+            <span id="ui-quiz-pct-text">20%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="ui-quiz-bar" style="width:20%;"></div>
+          </div>
+        </div>
+
+        <h2 id="ui-quiz-question">質問文</h2>
+
+        <div class="stack" id="ui-quiz-choices"></div>
+
+        <div style="margin-top:16px;">
+          <button type="button" class="btn btn-ghost" id="ui-btn-prev-q" onclick="goPrevQuestion()">
+            ← 前の質問に戻る
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4 & 5：診断結果発表 ＋ オリジナル認定証の表示・保存 -->
+    <section id="screen-result" class="screen">
+      <div class="card">
+        <div class="result-hero">
+          <span class="tag-pill" id="ui-res-badge">あなたの相棒いちご</span>
+          <div class="result-variety" id="ui-res-variety">紅ほっぺ</div>
+          <div class="result-type-pill" id="ui-res-type">情熱のチャレンジャー</div>
+        </div>
+
+        <div class="detail-block">
+          <span class="detail-title" id="ui-lbl-personality">性格の特徴</span>
+          <p class="detail-body" id="ui-res-personality"></p>
+        </div>
+
+        <div class="detail-block">
+          <span class="detail-title" id="ui-lbl-charm">あなたの魅力</span>
+          <p class="detail-body" id="ui-res-charm"></p>
+        </div>
+
+        <div class="detail-block">
+          <span class="detail-title" id="ui-lbl-feature">いちごの品種紹介</span>
+          <p class="detail-body" id="ui-res-feature"></p>
+        </div>
+
+        <!-- 認定証表示・保存エリア -->
+        <div style="margin-top:18px;">
+          <span class="detail-title" id="ui-lbl-cert">オリジナル認定証</span>
+          <div class="certificate-showcase">
+            <div id="cert-ok-area">
+              <div class="certificate-img-wrapper" onclick="openCertLightbox()">
+                <img id="ui-cert-img" class="certificate-img" alt="オリジナル認定証" />
+                <span class="zoom-hint-badge" id="ui-zoom-hint">画像をタップすると拡大表示できます</span>
+              </div>
+
+              <div class="cert-action-grid" id="cert-btn-grid">
+                <button type="button" class="btn-cert-sub" id="ui-btn-save-cert" onclick="saveCertificateImage()">
+                  認定証を保存する
+                </button>
+                <button type="button" class="btn-cert-sub" id="ui-btn-share-cert" onclick="shareCertificateImage()">
+                  共有・送る
+                </button>
+              </div>
+
+              <div class="save-guide-box" id="ui-save-guide">
+                ※iPhoneなどで自動保存できない場合は、認定証画像を長押しして「写真に保存」をお選びください。
+              </div>
+            </div>
+
+            <div id="cert-missing-area" style="display:none; padding:14px 6px;">
+              <p class="desc-text" style="color:var(--strawberry-red); font-weight:700; margin-bottom:10px;" id="ui-cert-missing-msg">
+                認定証画像が見つかりませんでした。下のボタンからそのままQUESTへ進むことができます。
+              </p>
+              <button type="button" class="btn btn-outline" id="ui-btn-reload-cert" onclick="reloadCertImage()">
+                画像を再読み込みする
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack" style="margin-top:22px;">
+          <button type="button" class="btn btn-primary" id="ui-btn-to-course" onclick="goToScreen('screen-course')">
+            いちご狩りQUESTへ進む
+          </button>
+        </div>
+
+        <p class="footnote" id="ui-res-disclaimer">
+          ※この人格診断は、いちご狩りをより楽しんでいただくための娯楽目的のコンテンツです。
+        </p>
+      </div>
+    </section>
+
+    <!-- STEP 6：年齢別いちご狩りQUESTの選択 -->
+    <section id="screen-course" class="screen">
+      <div class="card">
+        <span class="tag-pill" id="ui-course-tag">STEP 6 : QUEST選択</span>
+        <h2 id="ui-course-title">年齢別いちご狩りQUESTを選ぼう</h2>
+        <p class="desc-text" id="ui-course-desc">あなたの年齢に合ったコースを選んでください。</p>
+
+        <div class="notice-banner" id="ui-course-notice">
+          目標はあくまで目安です。無理せず、自分のペースでいちご狩りを楽しみましょう。
+        </div>
+
+        <div class="stack" id="ui-course-list"></div>
+
+        <div style="margin-top:16px;">
+          <button type="button" class="btn btn-ghost" id="ui-btn-back-result" onclick="goToScreen('screen-result')">
+            ← 診断結果・認定証に戻る
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 7 & 8：いちご狩り体験・カウンター -->
+    <section id="screen-play" class="screen">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="tag-pill" style="margin:0;" id="ui-play-course-name">小学生</span>
+          <span style="font-size:14px; font-weight:800; color:var(--strawberry-red);" id="ui-play-target-text">目標：20個</span>
+        </div>
+
+        <h2 id="ui-play-title">いちご狩り体験中！</h2>
+
+        <div class="notice-banner" id="ui-play-notice">
+          目標はあくまで目安です。無理せず、自分のペースでいちご狩りを楽しみましょう。
+        </div>
+
+        <!-- 目標進捗バー（目標ありコースのみ表示） -->
+        <div class="progress-box" id="ui-play-progress-box">
+          <div class="progress-header">
+            <span id="ui-play-remain-text">目標まであと 20 個</span>
+            <span id="ui-play-pct-text">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="ui-play-bar" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <!-- カウンター表示 -->
+        <div class="counter-card">
+          <div style="font-size:14px; font-weight:700; color:var(--text-sub);" id="ui-play-count-lbl">現在食べたいちごの個数</div>
+          <div class="counter-val" id="ui-play-count">0</div>
+          <div style="font-size:17px; font-weight:800;" id="ui-play-unit">個</div>
+        </div>
+
+        <div class="counter-btn-row">
+          <button type="button" class="btn-step btn-step-minus" onclick="changeBerryCount(-1)">−1</button>
+          <button type="button" class="btn-step btn-step-plus1" onclick="changeBerryCount(1)">＋1</button>
+          <button type="button" class="btn-step btn-step-plus5" onclick="changeBerryCount(5)">＋5</button>
+        </div>
+
+        <!-- まとめて直接入力 -->
+        <div class="batch-input-panel">
+          <label for="ui-batch-input" style="font-size:14px; font-weight:700;" id="ui-batch-label">
+            まとめて直接入力：
+          </label>
+          <input type="number" id="ui-batch-input" class="batch-number-input" min="0" max="500" inputmode="numeric" value="0" oninput="setBerryCountDirect(this.value)" onchange="setBerryCountDirect(this.value)">
+        </div>
+
+        <div class="stack" style="margin-top:22px;">
+          <button type="button" class="btn btn-primary" id="ui-btn-finish" onclick="finishStrawberryPicking()">
+            いちご狩り終了
+          </button>
+          <button type="button" class="btn btn-ghost" id="ui-btn-reselect-course" onclick="goToScreen('screen-course')">
+            コースを選び直す
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 9：QUEST達成結果発表 -->
+    <section id="screen-clear" class="screen">
+      <div class="card">
+        <div class="clear-banner">
+          <span class="tag-pill" id="ui-clear-tag">QUEST RESULT</span>
+          <div class="clear-title" id="ui-clear-status">QUEST CLEAR!!</div>
+          <p class="catchcopy" id="ui-clear-summary" style="margin-bottom:8px;">食べた数：20個 / 目標：20個</p>
+          <p class="desc-text" id="ui-clear-message" style="color:var(--text-main); margin-bottom:0;">
+            目標達成おめでとうございます！自分のペースで楽しく味わうことができましたね。
+          </p>
+        </div>
+
+        <div class="stack">
+          <button type="button" class="btn btn-primary" id="ui-btn-to-vote" onclick="goToScreen('screen-vote')">
+            一番おいしかったいちごを投票する
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 10：一番おいしかったいちごへの投票 -->
+    <section id="screen-vote" class="screen">
+      <div class="card">
+        <span class="tag-pill" id="ui-vote-tag">STEP 10 : 人気投票</span>
+        <h2 id="ui-vote-title">今日、一番おいしかったいちごはどれ？</h2>
+        <p class="desc-text" id="ui-vote-desc">1つ選んで投票すると、冒険の記録がスプレッドシートに保存されます（1回限り）。</p>
+
+        <div class="stack" id="ui-vote-list"></div>
+
+        <!-- 通信エラー時の再送信ボックス -->
+        <div id="ui-send-error-box" style="display:none; margin-top:16px;" class="notice-banner">
+          <p id="ui-send-error-msg" style="margin:0 0 10px;">
+            通信エラーのため記録の保存を確認できませんでした。電波の良い場所で再送信してください。
+          </p>
+          <button type="button" class="btn btn-primary" id="ui-btn-retry-send" onclick="sendRecordToGas()">
+            再送信する
+          </button>
+        </div>
+
+        <div style="margin-top:16px;">
+          <button type="button" class="btn btn-ghost" id="ui-btn-back-clear" onclick="goToScreen('screen-clear')">
+            ← 達成結果に戻る
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 11 & 12：冒険の最終結果表示 ＋ スプレッドシート記録完了 -->
+    <section id="screen-final" class="screen">
+      <div class="card">
+        <div style="text-align:center; margin-bottom:14px;">
+          <span class="tag-pill" id="ui-final-saved-badge">スプレッドシートへの記録完了</span>
+          <h2 id="ui-final-title" style="margin-top:4px;">冒険の最終結果</h2>
+        </div>
+
+        <table class="record-table">
+          <tr>
+            <th id="ui-th-partner">相棒いちご</th>
+            <td id="ui-td-partner">紅ほっぺ</td>
+          </tr>
+          <tr>
+            <th id="ui-th-type">人格タイプ</th>
+            <td id="ui-td-type">情熱のチャレンジャー</td>
+          </tr>
+          <tr>
+            <th id="ui-th-course">年齢別QUEST</th>
+            <td id="ui-td-course">小学生</td>
+          </tr>
+          <tr>
+            <th id="ui-th-target">目標個数</th>
+            <td id="ui-td-target">20個</td>
+          </tr>
+          <tr>
+            <th id="ui-th-eaten">実際に食べた個数</th>
+            <td id="ui-td-eaten">20個</td>
+          </tr>
+          <tr>
+            <th id="ui-th-status">QUEST達成状況</th>
+            <td id="ui-td-status" style="color:var(--strawberry-red);">QUEST CLEAR!!</td>
+          </tr>
+          <tr>
+            <th id="ui-th-favorite">一番おいしかった品種</th>
+            <td id="ui-td-favorite">紅ほっぺ</td>
+          </tr>
+        </table>
+
+        <div class="stack" style="margin-top:20px;">
+          <button type="button" class="btn btn-outline" id="ui-btn-final-cert" onclick="openCertLightbox()">
+            認定証の再表示・保存
+          </button>
+        </div>
+
+        <div style="background:var(--leaf-soft); border-radius:var(--radius-md); padding:18px 16px; margin-top:20px; text-align:center;">
+          <p id="ui-final-thanks" style="font-weight:800; color:var(--leaf-green); margin:0 0 14px; font-size:15.5px;">
+            松浦のいちごを楽しんでくれてありがとう。またモリヤマファームに遊びに来てね！
+          </p>
+          <a id="ui-link-official" href="https://moriyamafarm.com/" target="_blank" rel="noopener noreferrer" class="btn btn-green">
+            モリヤマファーム公式サイトを見る
+          </a>
+        </div>
+
+        <div style="margin-top:18px;">
+          <button type="button" class="btn btn-ghost" id="ui-btn-restart" onclick="resetQuestSession()">
+            最初からもう一度あそぶ
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 認定証拡大表示・保存モーダル -->
+  <div id="cert-lightbox" class="lightbox" onclick="closeLightboxBackdrop(event)">
+    <div class="lightbox-inner">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong id="ui-lb-title" style="font-size:17px;">オリジナル認定証</strong>
+        <button type="button" class="btn-lang-pill" onclick="closeCertLightbox()">✕</button>
+      </div>
+      <img id="ui-lb-img" class="certificate-img" alt="オリジナル認定証（拡大）" />
+      <div class="save-guide-box" id="ui-lb-guide">
+        ※iPhoneなどで自動保存できない場合は、認定証画像を長押しして「写真に保存」をお選びください。
+      </div>
+      <div class="stack" style="margin-top:14px;">
+        <button type="button" class="btn btn-outline" id="ui-lb-save-btn" onclick="saveCertificateImage()">
+          認定証を保存する
+        </button>
+        <button type="button" class="btn btn-primary" id="ui-lb-close-btn" onclick="closeCertLightbox()">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================================
+    // 【管理者設定エリア】
+    // アプリ名、農園名、画像パス、目標個数、GASのURLなどはここで変更できます。
+    // ========================================================================
+    const APP_CONFIG = {
+      // アプリのバージョン（スプレッドシートに自動記録されます）
+      APP_VERSION: '3.0.0-gh',
+
+      // 農園・アプリ基本情報
+      FARM_NAME: 'モリヤマファーム',
+      APP_NAME: '松浦いちご狩りQUEST',
+      OFFICIAL_URL: 'https://moriyamafarm.com/',
+
+      // データ保存用 Google Apps Script のウェブアプリURL
+      // ※新しいGASプロジェクトをデプロイした後に発行される「https://script.google.com/macros/s/〇〇〇〇/exec」を貼り付けてください。
+      GAS_ENDPOINT_URL: 'https://script.google.com/a/macros/matsuura.ngs.ed.jp/s/AKfycbz1Su84MFT-DUSiqVOpyjYuS5UdZmMfFKlCk-gMYZOJYPWePQ7h9FzbR-xAwdKafOHf/exec',
+
+      // いちご5品種の設定（上から順に同点時の優先順位にもなります）
+      // ※「さがほのか」は使用しないため含めないでください。
+      VARIETIES: [
+        {
+          id: 'benihoppe',
+          nameJa: '紅ほっぺ',
+          typeJa: '情熱のチャレンジャー',
+          imagePath: './images/benihoppe.png'
+        },
+        {
+          id: 'yumenoka',
+          nameJa: 'ゆめのか',
+          typeJa: '夢見るポジティブメーカー',
+          imagePath: './images/yumenoka.png'
+        },
+        {
+          id: 'koinomori',
+          nameJa: '恋みのり',
+          typeJa: '愛されムードメーカー',
+          imagePath: './images/koinomori.png'
+        },
+        {
+          id: 'kaorino',
+          nameJa: 'かおり野',
+          typeJa: '爽やか自由人',
+          imagePath: './images/kaorino.png'
+        },
+        {
+          id: 'yayoihime',
+          nameJa: 'やよいひめ',
+          typeJa: '頼れるしっかり者',
+          imagePath: './images/yayoihime.png'
+        }
+      ],
+
+      // 年齢別QUESTの目標個数設定
+      // ※ target が null の場合は「目標個数なし（自由に楽しむコース）」になります。
+      // ※ 高校生〜69歳（hs_adult）の目標個数を決めた場合は、target: null を target: 30 などの数字に書き換えてください。
+      COURSES: [
+        { id: 'preschool', labelJa: '幼児・未就学児', target: 5 },
+        { id: 'elementary', labelJa: '小学生', target: 20 },
+        { id: 'junior_high', labelJa: '中学生', target: 35 },
+        { id: 'hs_adult', labelJa: '高校生〜69歳（自由に楽しむコース）', target: null },
+        { id: 'senior', labelJa: '70歳以上', target: 20 }
+      ]
+    };
+
+    // ========================================================================
+    // 多言語テキスト定義（日本語 / English / 简体中文）
+    // ※品種紹介は農林水産省登録品種情報等の確認できる事実に基づいて記述しています。
+    // ========================================================================
+    const TRANSLATIONS = {
+      ja: {
+        farmName: 'モリヤマファーム',
+        appName: '松浦いちご狩りQUEST',
+        langSwitchBtn: '言語 / Language',
+        step1: '1. 診断',
+        step2: '2. 認定証',
+        step3: '3. QUEST',
+        step4: '4. 記録',
+        openTitle: '松浦いちご狩りQUEST',
+        openCatch: 'あなたにぴったりのいちごを見つけよう。',
+        openDesc: '5つの質問に答えて、あなたの相棒いちごを見つけよう！オリジナル認定証を手に入れたら、いちご狩りQUESTに挑戦！',
+        btnStart: 'QUEST START',
+        quizStepFmt: '質問 {cur} / {total}',
+        btnPrevQ: '← 前の質問に戻る',
+        resBadge: 'あなたの相棒いちご',
+        lblPersonality: '性格の特徴',
+        lblCharm: 'あなたの魅力',
+        lblFeature: 'いちごの品種紹介',
+        lblCert: 'オリジナル認定証',
+        zoomHint: '画像をタップすると拡大表示できます',
+        btnSaveCert: '認定証を保存する',
+        btnShareCert: '共有・送る',
+        saveGuide: '※iPhoneなどで自動保存できない場合は、認定証画像を長押しして「写真に保存」をお選びください。',
+        certMissingMsg: '認定証画像が見つかりませんでした。下のボタンからそのままQUESTへ進むことができます。',
+        btnReloadCert: '画像を再読み込みする',
+        btnToCourse: 'いちご狩りQUESTへ進む',
+        resDisclaimer: '※この人格診断は、いちご狩りをより楽しんでいただくための娯楽目的のコンテンツです。',
+        courseTag: 'STEP 6 : QUEST選択',
+        courseTitle: '年齢別いちご狩りQUESTを選ぼう',
+        courseDesc: 'あなたの年齢に合ったコースを選んでください。',
+        noticeText: '目標はあくまで目安です。無理せず、自分のペースでいちご狩りを楽しみましょう。',
+        unitBerry: '個',
+        freeTargetLabel: '目標個数なし',
+        targetPrefix: '目標：',
+        btnBackResult: '← 診断結果・認定証に戻る',
+        playTitle: 'いちご狩り体験中！',
+        remainFmt: '目標まであと {remain} 個',
+        reachedText: '目標達成！自分のペースで楽しもう',
+        countLabel: '現在食べたいちごの個数',
+        batchLabel: 'まとめて直接入力：',
+        btnFinish: 'いちご狩り終了',
+        btnReselectCourse: 'コースを選び直す',
+        clearTag: 'QUEST RESULT',
+        summaryTargetFmt: '食べた数：{eaten}個 / 目標：{target}個',
+        summaryFreeFmt: '食べた数：{eaten}個（自由に楽しむコース）',
+        msgClear: '目標達成おめでとうございます！松浦の甘いいちごをたっぷり満喫しましたね。',
+        msgNice: 'ナイスチャレンジ！無理せず自分のペースで美味しく味わうことが一番の成功です。',
+        msgComplete: 'いちご狩り完了！モリヤマファームの旬のいちごを存分に楽しみましたね。',
+        btnToVote: '一番おいしかったいちごを投票する',
+        voteTag: 'STEP 10 : 人気投票',
+        voteTitle: '今日、一番おいしかったいちごはどれ？',
+        voteDesc: '1つ選んで投票すると、冒険の記録がスプレッドシートに保存されます（1回限り）。',
+        voteNone: '食べていない・分からない',
+        voteSaving: '冒険の記録を送信・確認しています...',
+        sendErrorMsg: '通信エラーのため記録の保存を確認できませんでした。電波の良い場所で再送信してください。',
+        btnRetrySend: '再送信する',
+        btnBackClear: '← 達成結果に戻る',
+        finalSavedBadge: 'スプレッドシートへの記録完了',
+        finalTitle: '冒険の最終結果',
+        thPartner: '相棒いちご',
+        thType: '人格タイプ',
+        thCourse: '年齢別QUEST',
+        thTarget: '目標個数',
+        thEaten: '実際に食べた個数',
+        thStatus: 'QUEST達成状況',
+        thFavorite: '一番おいしかった品種',
+        btnFinalCert: '認定証の再表示・保存',
+        finalThanks: '松浦のいちごを楽しんでくれてありがとう。またモリヤマファームに遊びに来てね！',
+        btnOfficial: 'モリヤマファーム公式サイトを見る',
+        btnRestart: '最初からもう一度あそぶ',
+        confirmRestart: '現在の記録をリセットして最初の画面に戻りますか？',
+        btnClose: '閉じる',
+        courses: {
+          preschool: '幼児・未就学児',
+          elementary: '小学生',
+          junior_high: '中学生',
+          hs_adult: '高校生〜69歳（自由に楽しむコース）',
+          senior: '70歳以上'
+        },
+        varieties: {
+          benihoppe: {
+            name: '紅ほっぺ',
+            type: '情熱のチャレンジャー',
+            personality: 'エネルギッシュで行動力があり、好きなことには全力で取り組む。周囲を引っ張る力を持っている。',
+            charm: '思い立ったらすぐ行動できる推進力と、周りを明るく巻き込む前向きなエネルギーが大きな魅力です。',
+            feature: '「章姫」と「さちのか」の交配により育成された品種。果皮は鮮やかな紅色で、甘みが強く酸味も適度にあり、いちご本来のコクのある濃厚な味わいと華やかな香りが特徴です。'
+          },
+          yumenoka: {
+            name: 'ゆめのか',
+            type: '夢見るポジティブメーカー',
+            personality: '好奇心旺盛で前向き。新しいことへの挑戦を楽しみ、夢や目標を大切にする。',
+            charm: 'どんな場面でも楽しみを見つけられる柔軟さと、周囲に希望やワクワク感を届ける明るさが魅力です。',
+            feature: '愛知県で育成された品種。果実は円錐形で果肉がしっかりしており、ジューシーで甘みと酸味のバランスが良く、爽やかな風味を楽しめます。'
+          },
+          koinomori: {
+            name: '恋みのり',
+            type: '愛されムードメーカー',
+            personality: '外見は愛され系、中身は超タフ。抜群の安定感があり、品があって華やか。誰にでも優しい。',
+            charm: '誰に対しても気さくに接する親しみやすさと、いざという時に頼りになる芯の強さのギャップが魅力です。',
+            feature: '農研機構で育成された品種。丸みのある可愛らしい形と美しい光沢が特徴で、果肉はやや硬めで日持ちが良く、上品な甘さと芳醇な香りが広がります。'
+          },
+          kaorino: {
+            name: 'かおり野',
+            type: '爽やか自由人',
+            personality: '穏やかで優しく、自分らしいペースを大切にする。周囲に安心感を与える。',
+            charm: 'マイペースでありながら周囲の空気を和ませる優しさと、一緒にいるだけでホッとさせる包容力が魅力です。',
+            feature: '三重県で育成された品種。「リナロール」という爽やかで甘い香気成分を多く含み、酸味が穏やかでさっぱりとした上品な甘さが特徴です。'
+          },
+          yayoihime: {
+            name: 'やよいひめ',
+            type: '頼れるしっかり者',
+            personality: '落ち着きがあり、周囲から信頼される。じっくり考えて行動できる。',
+            charm: '物事を丁寧に見極める誠実さと、周囲に安心と信頼をもたらす安定した落ち着きが大きな魅力です。',
+            feature: '群馬県で育成された品種。「とねほっぺ」に「とちおとめ」を交配して誕生し、果肉がしっかりして食感が良く、まろやかな甘みと品のある酸味が調和しています。'
+          }
+        },
+        questions: [
+          {
+            q: '休日の朝、目が覚めたときに一番ワクワクするのはどんな予定？',
+            options: {
+              benihoppe: '思いっきり体を動かしたり、新しいスポットへ出かけたりすること',
+              yumenoka: 'ずっと行ってみたかった場所や、初めての体験にチャレンジすること',
+              koinomori: '家族や友だちと集まって、にぎやかに楽しく過ごすこと',
+              kaorino: '時間を気にせず、自然の中や好きな場所でゆったり過ごすこと',
+              yayoihime: '事前にしっかり計画を立てたお出かけを、予定通り満喫すること'
+            }
+          },
+          {
+            q: '旅先でおいしそうなお店を発見！どうやって選ぶ？',
+            options: {
+              benihoppe: '直感で「ここだ！」と思ったら、迷わずすぐに飛び込む',
+              yumenoka: '見たことがない珍しいメニューがあるお店に挑戦してみる',
+              koinomori: 'みんなが笑顔になれそうな、雰囲気の良くて華やかなお店を選ぶ',
+              kaorino: '居心地が良くて、のんびりくつろげそうな空気感で選ぶ',
+              yayoihime: '評判やメニューをしっかり見比べて、納得してから決める'
+            }
+          },
+          {
+            q: 'グループで何かを決めるとき、あなたの役割はどれに近い？',
+            options: {
+              benihoppe: '「これでいこう！」と先頭に立って行動を引っ張るリーダー役',
+              yumenoka: '「こんなことしたら面白そう！」と新しいアイデアを出す提案役',
+              koinomori: 'みんなの意見を聞きながら、その場を明るく盛り上げるムード役',
+              kaorino: 'ピリピリした空気を和ませて、みんなが安心できるようにする癒やし役',
+              yayoihime: '全体の段取りや準備を整えて、しっかり支えるサポート役'
+            }
+          },
+          {
+            q: 'いちご畑に足を踏み入れた瞬間、最初にどんな行動をとる？',
+            options: {
+              benihoppe: '「一番大きくて真っ赤ないちごを見つけるぞ！」と勢いよく探し始める',
+              yumenoka: 'いろいろな品種を順番に食べ比べて、味の違いを発見しようとする',
+              koinomori: '「これすごくきれい！」と周りの人と見せ合いながら楽しむ',
+              kaorino: 'ハウスの中の甘い香りを深呼吸して、ゆったりとした時間を楽しむ',
+              yayoihime: 'ヘタの状態や色づきをじっくり観察して、食べ頃を見極めてから摘む'
+            }
+          },
+          {
+            q: 'あなたにとって「最高の思い出」になるのはどんな瞬間？',
+            options: {
+              benihoppe: '目標に向かって全力でやりきって、達成感を味わえた瞬間',
+              yumenoka: '新しい発見や感動に出会い、未来へのワクワクが広がった瞬間',
+              koinomori: '大切な人たちと笑い合い、温かい気持ちになれた瞬間',
+              kaorino: '心がすっと軽くなり、自分らしく自然体でいられた瞬間',
+              yayoihime: '安心できる環境の中で、じっくりと満足感を味わえた瞬間'
+            }
+          }
+        ]
+      },
+
+      en: {
+        farmName: 'MORIYAMA FARM',
+        appName: 'Matsuura Strawberry QUEST',
+        langSwitchBtn: 'Language / 言語',
+        step1: '1. Quiz',
+        step2: '2. Card',
+        step3: '3. QUEST',
+        step4: '4. Record',
+        openTitle: 'Matsuura Strawberry QUEST',
+        openCatch: 'Find the perfect strawberry partner for you.',
+        openDesc: 'Answer 5 questions to discover your partner strawberry! Get your original certificate and take on the Strawberry Picking QUEST!',
+        btnStart: 'QUEST START',
+        quizStepFmt: 'Question {cur} / {total}',
+        btnPrevQ: '← Previous Question',
+        resBadge: 'Your Partner Strawberry',
+        lblPersonality: 'Personality Traits',
+        lblCharm: 'Your Charm',
+        lblFeature: 'Strawberry Variety Profile',
+        lblCert: 'Original Certificate',
+        zoomHint: 'Tap the image to enlarge',
+        btnSaveCert: 'Save Certificate',
+        btnShareCert: 'Share',
+        saveGuide: '*If automatic download is unavailable on iPhone, press and hold the certificate image and select "Save to Photos".',
+        certMissingMsg: 'Certificate image could not be loaded. You can still proceed directly to the QUEST below.',
+        btnReloadCert: 'Reload Image',
+        btnToCourse: 'Proceed to Strawberry QUEST',
+        resDisclaimer: '*This personality quiz is designed purely for entertainment to enhance your strawberry picking experience.',
+        courseTag: 'STEP 6 : SELECT QUEST',
+        courseTitle: 'Choose Your Age-Based QUEST',
+        courseDesc: 'Please select the course that matches your age group.',
+        noticeText: 'The target number is only a guideline. Please enjoy strawberry picking at your own pace without overdoing it.',
+        unitBerry: ' berries',
+        freeTargetLabel: 'No target (Free pace)',
+        targetPrefix: 'Target: ',
+        btnBackResult: '← Back to Result & Certificate',
+        playTitle: 'Strawberry Picking in Progress!',
+        remainFmt: '{remain} more to reach target',
+        reachedText: 'Target reached! Enjoy at your own pace',
+        countLabel: 'Strawberries Eaten So Far',
+        batchLabel: 'Direct Number Input:',
+        btnFinish: 'Finish Picking',
+        btnReselectCourse: 'Change Course',
+        clearTag: 'QUEST RESULT',
+        summaryTargetFmt: 'Eaten: {eaten} / Target: {target} berries',
+        summaryFreeFmt: 'Eaten: {eaten} berries (Free Course)',
+        msgClear: 'Congratulations on reaching your target! Hope you thoroughly enjoyed Matsuura’s sweet strawberries.',
+        msgNice: 'Nice Challenge! Enjoying delicious strawberries at your own pace without rushing is the best success.',
+        msgComplete: 'QUEST Complete! You enjoyed fresh seasonal strawberries at Moriyama Farm.',
+        btnToVote: 'Vote for Your Favorite Strawberry',
+        voteTag: 'STEP 10 : POPULARITY VOTE',
+        voteTitle: 'Which strawberry was the most delicious today?',
+        voteDesc: 'Select one to cast your vote and save your adventure record (1 vote per experience).',
+        voteNone: 'Did not eat / Not sure',
+        voteSaving: 'Saving and verifying your adventure record...',
+        sendErrorMsg: 'Could not verify saving due to a network error. Please retry in a location with good signal.',
+        btnRetrySend: 'Retry Sending',
+        btnBackClear: '← Back to Quest Result',
+        finalSavedBadge: 'Record Saved to Spreadsheet',
+        finalTitle: 'Final Adventure Summary',
+        thPartner: 'Partner Strawberry',
+        thType: 'Personality Type',
+        thCourse: 'Age QUEST Course',
+        thTarget: 'Target Count',
+        thEaten: 'Actual Count Eaten',
+        thStatus: 'QUEST Status',
+        thFavorite: 'Most Delicious Variety',
+        btnFinalCert: 'View / Save Certificate Again',
+        finalThanks: 'Thank you for enjoying Matsuura strawberries! Please visit Moriyama Farm again!',
+        btnOfficial: 'Visit Moriyama Farm Official Website',
+        btnRestart: 'Play Again from the Start',
+        confirmRestart: 'Reset your current record and return to the start screen?',
+        btnClose: 'Close',
+        courses: {
+          preschool: 'Preschool / Toddlers',
+          elementary: 'Elementary School',
+          junior_high: 'Junior High School',
+          hs_adult: 'High School to Age 69 (Free Course)',
+          senior: 'Age 70 and Over'
+        },
+        varieties: {
+          benihoppe: {
+            name: 'Benihoppe (紅ほっぺ)',
+            type: 'Passionate Challenger',
+            personality: 'Energetic and proactive, giving 100% to everything you love. A natural leader who inspires others.',
+            charm: 'Your immediate drive to take action and the bright, positive energy that brings people along are your greatest charms.',
+            feature: 'Bred from Akihime and Sachinoka. Known for its vivid crimson skin, rich sweetness balanced with pleasant acidity, and classic full-bodied strawberry aroma.'
+          },
+          yumenoka: {
+            name: 'Yumenoka (ゆめのか)',
+            type: 'Dreaming Positive Maker',
+            personality: 'Curious and optimistic. You enjoy trying new things and cherish your dreams and goals.',
+            charm: 'Your flexibility to find joy in any situation and your brightness that brings hope and excitement to others shine.',
+            feature: 'Developed in Aichi Prefecture. Features a firm conical shape, juicy flesh, well-balanced sweetness and acidity, and a refreshing flavor.'
+          },
+          koinomori: {
+            name: 'Koiminori (恋みのり)',
+            type: 'Beloved Mood Maker',
+            personality: 'Charming on the outside, remarkably resilient inside. Graceful, reliable, and kind to everyone.',
+            charm: 'Your approachable warmth toward everyone combined with dependable inner strength makes you truly endearing.',
+            feature: 'Developed by NARO. Recognized by its plump, glossy shape, firm flesh, elegant sweetness, and rich, fragrant aroma.'
+          },
+          kaorino: {
+            name: 'Kaorino (かおり野)',
+            type: 'Refreshing Free Spirit',
+            personality: 'Gentle, calm, and committed to your own pace. You give everyone around you a sense of comfort.',
+            charm: 'Your easygoing kindness that softens the atmosphere and makes people feel at ease is your signature gift.',
+            feature: 'Developed in Mie Prefecture. Rich in linalool, giving it a refreshing sweet fragrance, low acidity, and clean, refined sweetness.'
+          },
+          yayoihime: {
+            name: 'Yayoihime (やよいひめ)',
+            type: 'Reliable Steady Achiever',
+            personality: 'Calm, trustworthy, and thoughtful. You consider things carefully before taking steady action.',
+            charm: 'Your sincerity in observing details and the calm reliability that earns everyone’s trust are your finest qualities.',
+            feature: 'Developed in Gunma Prefecture. Bred from Tonehoppe and Tochiotome, featuring firm flesh, pleasant texture, mellow sweetness, and gentle acidity.'
+          }
+        },
+        questions: [
+          {
+            q: 'On a day off, what kind of morning plan excites you the most?',
+            options: {
+              benihoppe: 'Getting active outdoors or heading out to an energetic new spot',
+              yumenoka: 'Trying a brand-new activity or visiting somewhere you have always dreamed of',
+              koinomori: 'Gathering with family or friends for a lively, cheerful time together',
+              kaorino: 'Relaxing in nature or a favorite spot without worrying about the clock',
+              yayoihime: 'Enjoying a well-planned outing smoothly right on schedule'
+            }
+          },
+          {
+            q: 'You spot tasty-looking restaurants while traveling. How do you choose?',
+            options: {
+              benihoppe: 'Follow your intuition and step right in without hesitation',
+              yumenoka: 'Challenge yourself with a unique menu item you have never tried before',
+              koinomori: 'Pick a bright, welcoming place where everyone will smile',
+              kaorino: 'Choose based on a cozy, relaxing atmosphere where you can unwind',
+              yayoihime: 'Compare reviews and menus carefully before making a solid choice'
+            }
+          },
+          {
+            q: 'When deciding something in a group, which role feels closest to you?',
+            options: {
+              benihoppe: 'The leader who steps forward and guides the group into action',
+              yumenoka: 'The idea maker who suggests exciting and fresh possibilities',
+              koinomori: 'The mood maker who listens to everyone and keeps spirits high',
+              kaorino: 'The peacemaker who eases tension and helps everyone feel comfortable',
+              yayoihime: 'The organizer who handles preparations and steadily supports the team'
+            }
+          },
+          {
+            q: 'The moment you step into the strawberry greenhouse, what do you do first?',
+            options: {
+              benihoppe: 'Eagerly start hunting for the biggest, brightest red strawberry',
+              yumenoka: 'Taste different varieties in order to discover the differences in flavor',
+              koinomori: 'Share the excitement with companions, showing off pretty berries you find',
+              kaorino: 'Take a deep breath of the sweet aroma and enjoy the peaceful moment',
+              yayoihime: 'Carefully check the calyx and color to pick berries at peak ripeness'
+            }
+          },
+          {
+            q: 'What kind of moment becomes your "best memory"?',
+            options: {
+              benihoppe: 'Giving your all toward a goal and feeling the thrill of achievement',
+              yumenoka: 'Encountering new discoveries that spark excitement for the future',
+              koinomori: 'Laughing with loved ones and feeling a warm sense of connection',
+              kaorino: 'Feeling completely refreshed and staying true to your natural self',
+              yayoihime: 'Savoring deep satisfaction in a calm and reassuring environment'
+            }
+          }
+        ]
+      },
+
+      zh: {
+        farmName: '森山农场 (MORIYAMA FARM)',
+        appName: '松浦采草莓 QUEST',
+        langSwitchBtn: '语言 / Language',
+        step1: '1. 测试',
+        step2: '2. 认证书',
+        step3: '3. 挑战',
+        step4: '4. 记录',
+        openTitle: '松浦采草莓 QUEST',
+        openCatch: '寻找最适合你的专属草莓伙伴。',
+        openDesc: '回答5个问题，找到你的伙伴草莓！获得专属认证书后，一起挑战采草莓QUEST吧！',
+        btnStart: 'QUEST START',
+        quizStepFmt: '第 {cur} 题 / 共 {total} 题',
+        btnPrevQ: '← 返回上一题',
+        resBadge: '你的伙伴草莓',
+        lblPersonality: '性格特点',
+        lblCharm: '你的魅力',
+        lblFeature: '草莓品种介绍',
+        lblCert: '专属认证书',
+        zoomHint: '点击图片可放大查看',
+        btnSaveCert: '保存认证书',
+        btnShareCert: '分享 / 发送',
+        saveGuide: '※若iPhone等设备无法自动下载，请长按认证书图片并选择“保存到相册”。',
+        certMissingMsg: '未找到认证书图片，您可以直接点击下方按钮继续进行QUEST。',
+        btnReloadCert: '重新加载图片',
+        btnToCourse: '前往采草莓 QUEST',
+        resDisclaimer: '※本性格测试旨在为您的采草莓体验增添乐趣，仅供娱乐参考。',
+        courseTag: 'STEP 6 : 选择 QUEST',
+        courseTitle: '选择适合年龄的采草莓 QUEST',
+        courseDesc: '请选择符合您年龄的挑战路线。',
+        noticeText: '目标数量仅供参考。请勿勉强，按照自己的节奏轻松享受采草莓的乐趣。',
+        unitBerry: '颗',
+        freeTargetLabel: '无目标限制（自由享受）',
+        targetPrefix: '目标：',
+        btnBackResult: '← 返回测试结果与认证书',
+        playTitle: '正在体验采草莓！',
+        remainFmt: '距离目标还差 {remain} 颗',
+        reachedText: '已达成目标！请按自己的节奏继续享用',
+        countLabel: '目前已品尝的草莓数量',
+        batchLabel: '直接输入总数：',
+        btnFinish: '结束采草莓',
+        btnReselectCourse: '重新选择路线',
+        clearTag: 'QUEST RESULT',
+        summaryTargetFmt: '品尝数量：{eaten}颗 / 目标：{target}颗',
+        summaryFreeFmt: '品尝数量：{eaten}颗（自由享受路线）',
+        msgClear: '恭喜达成目标数量！您尽情品尝了松浦香甜美味的草莓。',
+        msgNice: '精彩挑战！不勉强、按照自己的节奏开心品尝就是最大的收获。',
+        msgComplete: '采草莓完成！您尽情享受了森山农场的新鲜当季草莓。',
+        btnToVote: '为今天最好吃的草莓投票',
+        voteTag: 'STEP 10 : 人气投票',
+        voteTitle: '今天觉得最好吃的是哪一种草莓？',
+        voteDesc: '请选择1项进行投票，系统将把冒险记录保存至数据表（限投1次）。',
+        voteNone: '没有吃到 / 不太清楚',
+        voteSaving: '正在发送并确认您的冒险记录...',
+        sendErrorMsg: '因网络原因未能确认记录保存，请在信号良好的位置点击重新发送。',
+        btnRetrySend: '重新发送',
+        btnBackClear: '← 返回达成结果',
+        finalSavedBadge: '已成功记录至数据表',
+        finalTitle: '冒险最终结果',
+        thPartner: '伙伴草莓',
+        thType: '性格类型',
+        thCourse: '年龄路线 QUEST',
+        thTarget: '目标数量',
+        thEaten: '实际品尝数量',
+        thStatus: 'QUEST 达成情况',
+        thFavorite: '最好吃的品种',
+        btnFinalCert: '再次查看并保存认证书',
+        finalThanks: '感谢你喜欢松浦的草莓！欢迎下次再来森山农场游玩！',
+        btnOfficial: '访问森山农场官方网站',
+        btnRestart: '从头再玩一次',
+        confirmRestart: '确定要重置当前记录并返回初始画面吗？',
+        btnClose: '关闭',
+        courses: {
+          preschool: '幼儿・学龄前儿童',
+          elementary: '小学生',
+          junior_high: '初中生',
+          hs_adult: '高中生〜69岁（自由享受路线）',
+          senior: '70岁以上'
+        },
+        varieties: {
+          benihoppe: {
+            name: '红脸颊 (紅ほっぺ)',
+            type: '热情的挑战者',
+            personality: '精力充沛、行动力强，对喜欢的事情会全力以赴，具有带动周围人的领导力。',
+            charm: '想到就立刻行动的执行力，以及感染周围人的阳光正能量是您最大的魅力。',
+            feature: '由“章姬”与“幸之香”杂交培育。果皮呈鲜艳红色，甜度高且带有适度酸味，风味浓郁醇厚，散发典型的草莓芬芳。'
+          },
+          yumenoka: {
+            name: '梦之香 (ゆめのか)',
+            type: '追梦的积极创造者',
+            personality: '好奇心旺盛、乐观向上。乐于尝试新事物，重视心中的梦想与目标。',
+            charm: '在任何情况下都能发现乐趣的灵活性，以及为身边人带来希望与活力的开朗气质极具魅力。',
+            feature: '培育于爱知县的品种。果实呈圆锥形，果肉紧实多汁，甜酸比例协调，口感清爽宜人。'
+          },
+          koinomori: {
+            name: '恋实 (恋みのり)',
+            type: '备受喜爱的气氛担当',
+            personality: '外表可爱亲切，内心坚韧可靠。富有稳定性，优雅华丽，对每个人都很温柔。',
+            charm: '对谁都平易近人的亲和力，与关键时刻值得信赖的坚定内心形成的反差极具魅力。',
+            feature: '由日本农研机构培育。果形圆润美观、光泽亮丽，果肉略紧实，带有高雅的甜味与醇厚的香气。'
+          },
+          kaorino: {
+            name: '香野 (かおり野)',
+            type: '清爽的自由派',
+            personality: '温和善良，重视自己的节奏，能给周围的人带来安心感。',
+            charm: '随性自然却能缓和周围气氛的温柔，以及让人感到放松舒适的包容力是您的独特魅力。',
+            feature: '培育于三重县的品种。富含芳樟醇香气成分，散发出清新甜美的果香，酸味柔和，口感清爽甘甜。'
+          },
+          yayoihime: {
+            name: '弥生姬 (やよいひめ)',
+            type: '可靠的稳健派',
+            personality: '沉着冷静，深受周围人信赖，能够深思熟虑后再付诸行动。',
+            charm: '细致观察事物的真诚态度，以及带给周围人安心与信任的稳重气质是您最大的魅力。',
+            feature: '培育于群马县的品种。果肉紧实、口感极佳，温润的甜味与高雅的酸度完美融合。'
+          }
+        },
+        questions: [
+          {
+            q: '休息日的早晨醒来，哪一种安排最让你感到兴奋？',
+            options: {
+              benihoppe: '尽情活动身体，或者出发去充满活力的新地点',
+              yumenoka: '挑战从未尝试过的新体验，或去一直向往的地方',
+              koinomori: '和家人朋友聚在一起，热热闹闹地开心度过',
+              kaorino: '不看时间，在大自然或喜欢的地方悠闲放松',
+              yayoihime: '按照提前周密制定的计划，顺顺利利地享受出游'
+            }
+          },
+          {
+            q: '旅行途中发现看起来很美味的餐厅！你会怎么选？',
+            options: {
+              benihoppe: '凭直觉觉得“就是这家！”，毫不犹豫立刻走进去',
+              yumenoka: '尝试有从未见过的新奇菜品的店铺，挑战新口味',
+              koinomori: '选择氛围温馨华丽、大家都会露出笑容的餐厅',
+              kaorino: '看重舒适自在的氛围，选一家能悠闲放松的店',
+              yayoihime: '仔细对比评价和菜单，充分认可后再做决定'
+            }
+          },
+          {
+            q: '在团队中做决定时，你的角色最接近哪一种？',
+            options: {
+              benihoppe: '说“就这么办吧！”并带头行动的领导者',
+              yumenoka: '提出“这样做一定很有趣！”的新点子创意担当',
+              koinomori: '倾听大家意见、活跃现场气氛的开心果',
+              kaorino: '缓和紧张气氛、让大家感到安心的治愈担当',
+              yayoihime: '妥善安排整体流程与准备工作的幕后支持者'
+            }
+          },
+          {
+            q: '踏入草莓大棚的那一瞬间，你最先会做什么？',
+            options: {
+              benihoppe: '干劲十足地开始寻找最大、最红的那颗草莓',
+              yumenoka: '按顺序品尝不同品种，探索各自味道的区别',
+              koinomori: '和同行伙伴互相展示漂亮草莓，分享喜悦',
+              kaorino: '深呼吸棚内香甜的空气，享受悠然自得的时光',
+              yayoihime: '仔细观察果蒂状态和色泽，挑出最佳成熟度再采摘'
+            }
+          },
+          {
+            q: '对你而言，怎样的瞬间会成为“最美好的回忆”？',
+            options: {
+              benihoppe: '朝着目标全力以赴并收获满满成就感的瞬间',
+              yumenoka: '遇见新发现与感动、对未来充满期待的瞬间',
+              koinomori: '与重要的人欢笑相处、内心感到温暖的瞬间',
+              kaorino: '心情轻松舒畅、保持自然本色的瞬间',
+              yayoihime: '在安心舒适的环境中，细细品味满足感的瞬间'
+            }
+          }
+        ]
+      }
+    };
+
+    // ========================================================================
+    // アプリケーション状態とlocalStorage永続化
+    // ========================================================================
+    const LOCAL_STORAGE_KEY = 'matsuura_strawberry_quest_gh_v3';
+
+    function createNewSessionId() {
+      return 'MSQ-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
+
+    let state = {
+      sessionId: createNewSessionId(),
+      lang: 'ja',
+      screen: 'screen-lang',
+      qIndex: 0,
+      answers: [null, null, null, null, null],
+      choiceOrders: [],
+      diagnosedId: null,
+      courseId: null,
+      eatenCount: 0,
+      voteId: null,
+      savedConfirmed: false
+    };
+
+    function generateShuffledOrders() {
+      const ids = APP_CONFIG.VARIETIES.map(v => v.id);
+      const orders = [];
+      for (let i = 0; i < 5; i++) {
+        const copy = [...ids];
+        for (let j = copy.length - 1; j > 0; j--) {
+          const k = Math.floor(Math.random() * (j + 1));
+          [copy[j], copy[k]] = [copy[k], copy[j]];
+        }
+        orders.push(copy);
+      }
+      return orders;
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function restoreState() {
+      try {
+        const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!saved) return;
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.sessionId) {
+          state = Object.assign(state, parsed);
+          if (!Array.isArray(state.choiceOrders) || state.choiceOrders.length !== 5) {
+            state.choiceOrders = generateShuffledOrders();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function dict() {
+      return TRANSLATIONS[state.lang] || TRANSLATIONS.ja;
+    }
+
+    // ========================================================================
+    // 初期化
+    // ========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      state.choiceOrders = generateShuffledOrders();
+      restoreState();
+      setupShareButtonSupport();
+      applyTexts();
+      goToScreen(state.screen, false);
+    });
+
+    function setupShareButtonSupport() {
+      const shareBtn = document.getElementById('ui-btn-share-cert');
+      const grid = document.getElementById('cert-btn-grid');
+      // Web Share API 非対応ブラウザでは共有ボタンを非表示にし、保存ボタン1列に自動調整
+      if (!navigator.share) {
+        shareBtn.style.display = 'none';
+        grid.classList.add('single-col');
+      }
+    }
+
+    // ========================================================================
+    // 画面遷移・進行インジケーター更新
+    // ========================================================================
+    function goToScreen(screenId, shouldPersist = true) {
+      state.screen = screenId;
+      if (shouldPersist) persistState();
+
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+
+      updateStepper(screenId);
+      renderScreenContent(screenId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStepper(screenId) {
+      const s1 = document.getElementById('step-ind-1');
+      const s2 = document.getElementById('step-ind-2');
+      const s3 = document.getElementById('step-ind-3');
+      const s4 = document.getElementById('step-ind-4');
+      [s1, s2, s3, s4].forEach(el => el.classList.remove('active', 'done'));
+
+      if (screenId === 'screen-lang' || screenId === 'screen-opening' || screenId === 'screen-quiz') {
+        s1.classList.add('active');
+      } else if (screenId === 'screen-result') {
+        s1.classList.add('done');
+        s2.classList.add('active');
+      } else if (screenId === 'screen-course' || screenId === 'screen-play' || screenId === 'screen-clear') {
+        s1.classList.add('done');
+        s2.classList.add('done');
+        s3.classList.add('active');
+      } else if (screenId === 'screen-vote' || screenId === 'screen-final') {
+        s1.classList.add('done');
+        s2.classList.add('done');
+        s3.classList.add('done');
+        s4.classList.add('active');
+      }
+    }
+
+    function renderScreenContent(screenId) {
+      if (screenId === 'screen-quiz') renderQuiz();
+      else if (screenId === 'screen-result') renderResult();
+      else if (screenId === 'screen-course') renderCourses();
+      else if (screenId === 'screen-play') renderPlay();
+      else if (screenId === 'screen-clear') renderClear();
+      else if (screenId === 'screen-vote') renderVote();
+      else if (screenId === 'screen-final') renderFinal();
+    }
+
+    // ========================================================================
+    // STEP 1 & 2：言語選択・オープニング
+    // ========================================================================
+    function openLanguageScreen() {
+      goToScreen('screen-lang');
+    }
+
+    function chooseLanguage(langCode) {
+      state.lang = langCode;
+      applyTexts();
+      if (state.screen === 'screen-lang') {
+        goToScreen('screen-opening');
+      } else {
+        goToScreen(state.screen);
+      }
+    }
+
+    function applyTexts() {
+      const d = dict();
+      document.documentElement.lang = state.lang;
+      document.getElementById('ui-farm-name').textContent = d.farmName;
+      document.getElementById('ui-app-name').textContent = d.appName;
+      document.getElementById('ui-lang-btn').textContent = d.langSwitchBtn;
+
+      document.getElementById('step-ind-1').textContent = d.step1;
+      document.getElementById('step-ind-2').textContent = d.step2;
+      document.getElementById('step-ind-3').textContent = d.step3;
+      document.getElementById('step-ind-4').textContent = d.step4;
+
+      document.getElementById('ui-open-farm').textContent = d.farmName;
+      document.getElementById('ui-open-title').textContent = d.openTitle;
+      document.getElementById('ui-open-catch').textContent = d.openCatch;
+      document.getElementById('ui-open-desc').textContent = d.openDesc;
+      document.getElementById('ui-btn-start').textContent = d.btnStart;
+
+      document.getElementById('ui-btn-prev-q').textContent = d.btnPrevQ;
+      document.getElementById('ui-res-badge').textContent = d.resBadge;
+      document.getElementById('ui-lbl-personality').textContent = d.lblPersonality;
+      document.getElementById('ui-lbl-charm').textContent = d.lblCharm;
+      document.getElementById('ui-lbl-feature').textContent = d.lblFeature;
+      document.getElementById('ui-lbl-cert').textContent = d.lblCert;
+      document.getElementById('ui-zoom-hint').textContent = d.zoomHint;
+      document.getElementById('ui-btn-save-cert').textContent = d.btnSaveCert;
+      document.getElementById('ui-btn-share-cert').textContent = d.btnShareCert;
+      document.getElementById('ui-save-guide').textContent = d.saveGuide;
+      document.getElementById('ui-cert-missing-msg').textContent = d.certMissingMsg;
+      document.getElementById('ui-btn-reload-cert').textContent = d.btnReloadCert;
+      document.getElementById('ui-btn-to-course').textContent = d.btnToCourse;
+      document.getElementById('ui-res-disclaimer').textContent = d.resDisclaimer;
+
+      document.getElementById('ui-course-tag').textContent = d.courseTag;
+      document.getElementById('ui-course-title').textContent = d.courseTitle;
+      document.getElementById('ui-course-desc').textContent = d.courseDesc;
+      document.getElementById('ui-course-notice').textContent = d.noticeText;
+      document.getElementById('ui-btn-back-result').textContent = d.btnBackResult;
+
+      document.getElementById('ui-play-title').textContent = d.playTitle;
+      document.getElementById('ui-play-notice').textContent = d.noticeText;
+      document.getElementById('ui-play-count-lbl').textContent = d.countLabel;
+      document.getElementById('ui-play-unit').textContent = d.unitBerry;
+      document.getElementById('ui-batch-label').textContent = d.batchLabel;
+      document.getElementById('ui-btn-finish').textContent = d.btnFinish;
+      document.getElementById('ui-btn-reselect-course').textContent = d.btnReselectCourse;
+
+      document.getElementById('ui-clear-tag').textContent = d.clearTag;
+      document.getElementById('ui-btn-to-vote').textContent = d.btnToVote;
+
+      document.getElementById('ui-vote-tag').textContent = d.voteTag;
+      document.getElementById('ui-vote-title').textContent = d.voteTitle;
+      document.getElementById('ui-vote-desc').textContent = d.voteDesc;
+      document.getElementById('ui-send-error-msg').textContent = d.sendErrorMsg;
+      document.getElementById('ui-btn-retry-send').textContent = d.btnRetrySend;
+      document.getElementById('ui-btn-back-clear').textContent = d.btnBackClear;
+
+      document.getElementById('ui-final-saved-badge').textContent = d.finalSavedBadge;
+      document.getElementById('ui-final-title').textContent = d.finalTitle;
+      document.getElementById('ui-th-partner').textContent = d.thPartner;
+      document.getElementById('ui-th-type').textContent = d.thType;
+      document.getElementById('ui-th-course').textContent = d.thCourse;
+      document.getElementById('ui-th-target').textContent = d.thTarget;
+      document.getElementById('ui-th-eaten').textContent = d.thEaten;
+      document.getElementById('ui-th-status').textContent = d.thStatus;
+      document.getElementById('ui-th-favorite').textContent = d.thFavorite;
+      document.getElementById('ui-btn-final-cert').textContent = d.btnFinalCert;
+      document.getElementById('ui-final-thanks').textContent = d.finalThanks;
+      document.getElementById('ui-link-official').textContent = d.btnOfficial;
+      document.getElementById('ui-link-official').href = APP_CONFIG.OFFICIAL_URL;
+      document.getElementById('ui-btn-restart').textContent = d.btnRestart;
+
+      document.getElementById('ui-lb-title').textContent = d.lblCert;
+      document.getElementById('ui-lb-guide').textContent = d.saveGuide;
+      document.getElementById('ui-lb-save-btn').textContent = d.btnSaveCert;
+      document.getElementById('ui-lb-close-btn').textContent = d.btnClose;
+    }
+
+    // ========================================================================
+    // STEP 3：いちご人格診断（全5問）
+    // ========================================================================
+    function startDiagnosis() {
+      state.qIndex = 0;
+      state.answers = [null, null, null, null, null];
+      state.choiceOrders = generateShuffledOrders();
+      goToScreen('screen-quiz');
+    }
+
+    function renderQuiz() {
+      const d = dict();
+      const idx = state.qIndex;
+      const pct = Math.round(((idx + 1) / 5) * 100);
+
+      document.getElementById('ui-quiz-step-text').textContent =
+        d.quizStepFmt.replace('{cur}', idx + 1).replace('{total}', 5);
+      document.getElementById('ui-quiz-pct-text').textContent = pct + '%';
+      document.getElementById('ui-quiz-bar').style.width = pct + '%';
+
+      const qItem = d.questions[idx];
+      document.getElementById('ui-quiz-question').textContent = qItem.q;
+
+      const box = document.getElementById('ui-quiz-choices');
+      box.innerHTML = '';
+
+      const order = state.choiceOrders[idx];
+      const currentAns = state.answers[idx];
+
+      order.forEach(varietyId => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-choice' + (currentAns === varietyId ? ' selected' : '');
+        btn.onclick = () => selectAnswer(varietyId);
+
+        const dot = document.createElement('span');
+        dot.className = 'radio-circle';
+
+        const txt = document.createElement('span');
+        txt.textContent = qItem.options[varietyId];
+
+        btn.appendChild(dot);
+        btn.appendChild(txt);
+        box.appendChild(btn);
+      });
+
+      document.getElementById('ui-btn-prev-q').style.visibility = idx > 0 ? 'visible' : 'hidden';
+    }
+
+    function selectAnswer(varietyId) {
+      state.answers[state.qIndex] = varietyId;
+      persistState();
+      renderQuiz();
+
+      setTimeout(() => {
+        if (state.qIndex < 4) {
+          state.qIndex++;
+          goToScreen('screen-quiz');
+        } else {
+          computeDiagnosisResult();
+          goToScreen('screen-result');
+        }
+      }, 200);
+    }
+
+    function goPrevQuestion() {
+      if (state.qIndex > 0) {
+        state.qIndex--;
+        goToScreen('screen-quiz');
+      }
+    }
+
+    function computeDiagnosisResult() {
+      const tally = {};
+      APP_CONFIG.VARIETIES.forEach(v => { tally[v.id] = 0; });
+
+      state.answers.forEach(ans => {
+        if (ans && tally[ans] !== undefined) {
+          tally[ans] += 1;
+        }
+      });
+
+      let highest = -1;
+      Object.values(tally).forEach(val => {
+        if (val > highest) highest = val;
+      });
+
+      const tiedIds = APP_CONFIG.VARIETIES
+        .map(v => v.id)
+        .filter(id => tally[id] === highest);
+
+      // 同点の場合は第5問で選んだ品種が同点候補にあれば優先し、なければ設定順
+      const fifthPick = state.answers[4];
+      if (tiedIds.length > 1 && fifthPick && tiedIds.includes(fifthPick)) {
+        state.diagnosedId = fifthPick;
+      } else {
+        state.diagnosedId = tiedIds[0];
+      }
+      persistState();
+    }
+
+    // ========================================================================
+    // STEP 4 & 5：診断結果・認定証の表示・保存・拡大・共有
+    // ========================================================================
+    function getVarietyConfig(id) {
+      return APP_CONFIG.VARIETIES.find(v => v.id === id) || APP_CONFIG.VARIETIES[0];
+    }
+
+    function renderResult() {
+      if (!state.diagnosedId) computeDiagnosisResult();
+      const d = dict();
+      const vText = d.varieties[state.diagnosedId];
+
+      document.getElementById('ui-res-variety').textContent = vText.name;
+      document.getElementById('ui-res-type').textContent = vText.type;
+      document.getElementById('ui-res-personality').textContent = vText.personality;
+      document.getElementById('ui-res-charm').textContent = vText.charm;
+      document.getElementById('ui-res-feature').textContent = vText.feature;
+
+      loadCertificateImg();
+    }
+
+    function loadCertificateImg() {
+      const vCfg = getVarietyConfig(state.diagnosedId);
+      const imgEl = document.getElementById('ui-cert-img');
+      const okArea = document.getElementById('cert-ok-area');
+      const missingArea = document.getElementById('cert-missing-area');
+
+      okArea.style.display = 'block';
+      missingArea.style.display = 'none';
+
+      imgEl.onload = () => {
+        okArea.style.display = 'block';
+        missingArea.style.display = 'none';
+      };
+
+      imgEl.onerror = () => {
+        okArea.style.display = 'none';
+        missingArea.style.display = 'block';
+      };
+
+      imgEl.src = vCfg.imagePath;
+    }
+
+    function reloadCertImage() {
+      const vCfg = getVarietyConfig(state.diagnosedId);
+      const imgEl = document.getElementById('ui-cert-img');
+      document.getElementById('cert-missing-area').style.display = 'none';
+      document.getElementById('cert-ok-area').style.display = 'block';
+      // キャッシュバスター付きで再読み込み
+      imgEl.src = vCfg.imagePath + '?t=' + Date.now();
+    }
+
+    function openCertLightbox() {
+      const vCfg = getVarietyConfig(state.diagnosedId);
+      document.getElementById('ui-lb-img').src = vCfg.imagePath;
+      document.getElementById('cert-lightbox').classList.add('open');
+    }
+
+    function closeCertLightbox() {
+      document.getElementById('cert-lightbox').classList.remove('open');
+    }
+
+    function closeLightboxBackdrop(e) {
+      if (e.target.id === 'cert-lightbox') closeCertLightbox();
+    }
+
+    async function saveCertificateImage() {
+      const vCfg = getVarietyConfig(state.diagnosedId);
+      const fileName = 'matsuura_strawberry_quest_' + vCfg.id + '.png';
+
+      // aタグによるダウンロード実行（PC・Android・モダンiOS Safari対応）
+      const a = document.createElement('a');
+      a.href = vCfg.imagePath;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function shareCertificateImage() {
+      const vCfg = getVarietyConfig(state.diagnosedId);
+      const d = dict();
+      const vText = d.varieties[state.diagnosedId];
+
+      try {
+        // 画像ファイルをBlobとして取得し、対応端末なら画像付き共有を実行
+        const response = await fetch(vCfg.imagePath);
+        const blob = await response.blob();
+        const file = new File([blob], 'matsuura_quest_' + vCfg.id + '.png', { type: blob.type || 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: d.appName,
+            text: d.appName + ' - ' + vText.name + ' (' + vText.type + ')',
+            files: [file]
+          });
+          return;
+        }
+      } catch (e) {
+        // ファイル共有非対応またはユーザーキャンセル時はURL/テキスト共有にフォールバック
+      }
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: d.appName,
+            text: d.appName + ' - ' + vText.name + ' (' + vText.type + ')',
+            url: window.location.href
+          });
+        } catch (err) {}
+      }
+    }
+
+    // ========================================================================
+    // STEP 6：年齢別いちご狩りQUESTの選択
+    // ========================================================================
+    function renderCourses() {
+      const d = dict();
+      const list = document.getElementById('ui-course-list');
+      list.innerHTML = '';
+
+      APP_CONFIG.COURSES.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'course-option-btn';
+        btn.onclick = () => {
+          state.courseId = c.id;
+          goToScreen('screen-play');
+        };
+
+        const lbl = document.createElement('span');
+        lbl.className = 'course-label';
+        lbl.textContent = d.courses[c.id] || c.labelJa;
+
+        const goal = document.createElement('span');
+        goal.className = 'course-goal-tag';
+        goal.textContent = (c.target === null || c.target === undefined)
+          ? d.freeTargetLabel
+          : d.targetPrefix + c.target + d.unitBerry;
+
+        btn.appendChild(lbl);
+        btn.appendChild(goal);
+        list.appendChild(btn);
+      });
+    }
+
+    function getSelectedCourse() {
+      return APP_CONFIG.COURSES.find(c => c.id === state.courseId) || APP_CONFIG.COURSES[0];
+    }
+
+    // ========================================================================
+    // STEP 7 & 8：いちご狩り体験・カウンター
+    // ========================================================================
+    function renderPlay() {
+      const d = dict();
+      const course = getSelectedCourse();
+
+      document.getElementById('ui-play-course-name').textContent = d.courses[course.id] || course.labelJa;
+      const progBox = document.getElementById('ui-play-progress-box');
+
+      if (course.target === null || course.target === undefined) {
+        document.getElementById('ui-play-target-text').textContent = d.freeTargetLabel;
+        progBox.style.display = 'none';
+      } else {
+        document.getElementById('ui-play-target-text').textContent = d.targetPrefix + course.target + d.unitBerry;
+        progBox.style.display = 'block';
+      }
+
+      refreshCounterDisplay();
+    }
+
+    function changeBerryCount(delta) {
+      state.eatenCount = Math.max(0, Math.min(500, (state.eatenCount || 0) + delta));
+      persistState();
+      refreshCounterDisplay();
+    }
+
+    function setBerryCountDirect(rawVal) {
+      let n = parseInt(rawVal, 10);
+      if (isNaN(n) || n < 0) n = 0;
+      if (n > 500) n = 500;
+      state.eatenCount = n;
+      persistState();
+      refreshCounterDisplay();
+    }
+
+    function refreshCounterDisplay() {
+      const d = dict();
+      const count = state.eatenCount || 0;
+      const course = getSelectedCourse();
+
+      document.getElementById('ui-play-count').textContent = count;
+      const inputEl = document.getElementById('ui-batch-input');
+      if (document.activeElement !== inputEl) {
+        inputEl.value = count;
+      }
+
+      if (course.target !== null && course.target !== undefined) {
+        const pct = Math.min(100, Math.round((count / course.target) * 100));
+        document.getElementById('ui-play-bar').style.width = pct + '%';
+        document.getElementById('ui-play-pct-text').textContent = pct + '%';
+
+        if (count >= course.target) {
+          document.getElementById('ui-play-remain-text').textContent = d.reachedText;
+        } else {
+          document.getElementById('ui-play-remain-text').textContent =
+            d.remainFmt.replace('{remain}', course.target - count);
+        }
+      }
+    }
+
+    function finishStrawberryPicking() {
+      goToScreen('screen-clear');
+    }
+
+    // ========================================================================
+    // STEP 9：QUEST達成結果発表
+    // ========================================================================
+    function evaluateQuestResult() {
+      const course = getSelectedCourse();
+      const count = state.eatenCount || 0;
+      if (course.target === null || course.target === undefined) {
+        return 'QUEST COMPLETE!!';
+      }
+      return count >= course.target ? 'QUEST CLEAR!!' : 'NICE CHALLENGE!!';
+    }
+
+    function renderClear() {
+      const d = dict();
+      const course = getSelectedCourse();
+      const count = state.eatenCount || 0;
+      const status = evaluateQuestResult();
+
+      document.getElementById('ui-clear-status').textContent = status;
+
+      if (course.target === null || course.target === undefined) {
+        document.getElementById('ui-clear-summary').textContent =
+          d.summaryFreeFmt.replace('{eaten}', count);
+        document.getElementById('ui-clear-message').textContent = d.msgComplete;
+        playGentleConfetti();
+      } else {
+        document.getElementById('ui-clear-summary').textContent =
+          d.summaryTargetFmt.replace('{eaten}', count).replace('{target}', course.target);
+        if (status === 'QUEST CLEAR!!') {
+          document.getElementById('ui-clear-message').textContent = d.msgClear;
+          playGentleConfetti();
+        } else {
+          document.getElementById('ui-clear-message').textContent = d.msgNice;
+        }
+      }
+    }
+
+    // ========================================================================
+    // STEP 10：人気投票 & GASへの確実な保存確認付き送信
+    // ========================================================================
+    let isSending = false;
+
+    function renderVote() {
+      const d = dict();
+      const container = document.getElementById('ui-vote-list');
+      container.innerHTML = '';
+
+      const options = APP_CONFIG.VARIETIES.map(v => ({
+        id: v.id,
+        label: d.varieties[v.id].name
+      }));
+      options.push({ id: 'none', label: d.voteNone });
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-choice' + (state.voteId === opt.id ? ' selected' : '');
+        btn.disabled = isSending;
+        btn.onclick = () => {
+          if (isSending) return;
+          state.voteId = opt.id;
+          persistState();
+          renderVote();
+          sendRecordToGas();
+        };
+
+        const dot = document.createElement('span');
+        dot.className = 'radio-circle';
+
+        const lbl = document.createElement('span');
+        lbl.textContent = opt.label;
+
+        btn.appendChild(dot);
+        btn.appendChild(lbl);
+        container.appendChild(btn);
+      });
+    }
+
+    async function sendRecordToGas() {
+      if (isSending || !state.voteId) return;
+
+      // すでに同セッションでサーバー保存完了済みであれば即座に最終画面へ
+      if (state.savedConfirmed) {
+        goToScreen('screen-final');
+        return;
+      }
+
+      isSending = true;
+      const d = dict();
+      const errBox = document.getElementById('ui-send-error-box');
+      const descEl = document.getElementById('ui-vote-desc');
+      errBox.style.display = 'none';
+      descEl.textContent = d.voteSaving;
+
+      document.querySelectorAll('#ui-vote-list button, #ui-btn-retry-send').forEach(b => {
+        b.disabled = true;
+      });
+
+      const payload = {
+        action: 'saveRecord',
+        sessionId: state.sessionId,
+        lang: state.lang,
+        varietyId: state.diagnosedId,
+        courseId: state.courseId,
+        eatenCount: state.eatenCount,
+        favoriteId: state.voteId,
+        appVersion: APP_CONFIG.APP_VERSION
+      };
+
+      try {
+        // プリフライトリクエスト(OPTIONS)を発生させないため text/plain で送信し、リダイレクト後のJSONを受け取る
+        const res = await fetch(APP_CONFIG.GAS_ENDPOINT_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+
+        if (!res.ok) {
+          throw new Error('HTTP_' + res.status);
+        }
+
+        const data = await res.json();
+
+        // サーバーが明示的に success: true を返した場合のみ保存完了と判定
+        if (data && data.success === true) {
+          state.savedConfirmed = true;
+          persistState();
+          isSending = false;
+          goToScreen('screen-final');
+          return;
+        } else {
+          throw new Error((data && data.error) || 'SAVE_NOT_CONFIRMED');
+        }
+      } catch (err) {
+        // 通信エラーまたは応答不明時は保存偽装をせず、再送信UIを表示
+        isSending = false;
+        descEl.textContent = d.voteDesc;
+        errBox.style.display = 'block';
+        document.querySelectorAll('#ui-vote-list button, #ui-btn-retry-send').forEach(b => {
+          b.disabled = false;
+        });
+      }
+    }
+
+    // ========================================================================
+    // STEP 11 & 12：冒険の最終結果表示
+    // ========================================================================
+    function renderFinal() {
+      const d = dict();
+      const vText = d.varieties[state.diagnosedId];
+      const course = getSelectedCourse();
+      const status = evaluateQuestResult();
+
+      document.getElementById('ui-td-partner').textContent = vText.name;
+      document.getElementById('ui-td-type').textContent = vText.type;
+      document.getElementById('ui-td-course').textContent = d.courses[course.id] || course.labelJa;
+      document.getElementById('ui-td-target').textContent =
+        (course.target === null || course.target === undefined)
+          ? d.freeTargetLabel
+          : course.target + d.unitBerry;
+      document.getElementById('ui-td-eaten').textContent = (state.eatenCount || 0) + d.unitBerry;
+      document.getElementById('ui-td-status').textContent = status;
+
+      if (state.voteId === 'none') {
+        document.getElementById('ui-td-favorite').textContent = d.voteNone;
+      } else if (d.varieties[state.voteId]) {
+        document.getElementById('ui-td-favorite').textContent = d.varieties[state.voteId].name;
+      }
+    }
+
+    function resetQuestSession() {
+      const d = dict();
+      if (!window.confirm(d.confirmRestart)) return;
+
+      try {
+        localStorage.removeItem(LOCAL_STORAGE_KEY);
+      } catch (e) {}
+
+      state = {
+        sessionId: createNewSessionId(),
+        lang: state.lang,
+        screen: 'screen-lang',
+        qIndex: 0,
+        answers: [null, null, null, null, null],
+        choiceOrders: generateShuffledOrders(),
+        diagnosedId: null,
+        courseId: null,
+        eatenCount: 0,
+        voteId: null,
+        savedConfirmed: false
+      };
+      goToScreen('screen-lang');
+    }
+
+    // ========================================================================
+    // 控えめな祝福アニメーション
+    // ========================================================================
+    function playGentleConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const palette = ['#C83E4D', '#3A6B4C', '#C49038', '#F2A3AC'];
+      const particles = Array.from({ length: 34 }, (_, i) => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 100,
+        w: 7 + Math.random() * 4,
+        h: 4 + Math.random() * 4,
+        color: palette[i % palette.length],
+        vy: 2 + Math.random() * 2.2,
+        vx: -0.9 + Math.random() * 1.8,
+        angle: Math.random() * Math.PI * 2,
+        spin: -0.05 + Math.random() * 0.1
+      }));
+
+      let frame = 0;
+      function tick() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = frame > 95 ? Math.max(0, 1 - (frame - 95) / 35) : 0.85;
+
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.angle += p.spin;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+
+        if (frame < 130) {
+          requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
