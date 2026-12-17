@@ -2038,12 +2038,21 @@
       persistState();
     }
 
-    // ========================================================================
-    // STEP 4 & 5：診断結果・認定証の表示・保存・拡大・共有
+// ========================================================================
+    // STEP 4 & 5：診断結果・認定証の表示・保存・拡大・共有（言語別自動切替・フォールバック付き）
     // ========================================================================
     function getVarietyConfig(id) {
       return APP_CONFIG.VARIETIES.find(v => v.id === id) || APP_CONFIG.VARIETIES[0];
     }
+
+    // 選択中の言語に応じた認定証画像パスを返す（ja: 通常, en: _en, zh: _zh）
+    function getLocalizedCertPath(vCfg, lang) {
+      if (!lang || lang === 'ja') return vCfg.imagePath;
+      return vCfg.imagePath.replace(/\.png$/i, '_' + lang + '.png');
+    }
+
+    // 現在実際に表示されている（またはフォールバック後の）認定証パスを保持
+    let activeCertSrc = '';
 
     function renderResult() {
       if (!state.diagnosedId) computeDiagnosisResult();
@@ -2059,8 +2068,12 @@
       loadCertificateImg();
     }
 
-    function loadCertificateImg() {
+    function loadCertificateImg(withCacheBust = false) {
       const vCfg = getVarietyConfig(state.diagnosedId);
+      const fallbackPath = vCfg.imagePath;
+      const targetPath = getLocalizedCertPath(vCfg, state.lang);
+      const suffix = withCacheBust ? ('?t=' + Date.now()) : '';
+
       const imgEl = document.getElementById('ui-cert-img');
       const okArea = document.getElementById('cert-ok-area');
       const missingArea = document.getElementById('cert-missing-area');
@@ -2068,31 +2081,42 @@
       okArea.style.display = 'block';
       missingArea.style.display = 'none';
 
+      let triedFallback = (targetPath === fallbackPath);
+      activeCertSrc = targetPath;
+
       imgEl.onload = () => {
         okArea.style.display = 'block';
         missingArea.style.display = 'none';
       };
 
       imgEl.onerror = () => {
-        okArea.style.display = 'none';
-        missingArea.style.display = 'block';
+        // 英語・中国語版がまだアップロードされていない場合は自動で日本語版に切り替え
+        if (!triedFallback) {
+          triedFallback = true;
+          activeCertSrc = fallbackPath;
+          imgEl.src = fallbackPath + suffix;
+        } else {
+          okArea.style.display = 'none';
+          missingArea.style.display = 'block';
+        }
       };
 
-      imgEl.src = vCfg.imagePath;
+      imgEl.src = targetPath + suffix;
     }
 
     function reloadCertImage() {
-      const vCfg = getVarietyConfig(state.diagnosedId);
-      const imgEl = document.getElementById('ui-cert-img');
-      document.getElementById('cert-missing-area').style.display = 'none';
-      document.getElementById('cert-ok-area').style.display = 'block';
-      // キャッシュバスター付きで再読み込み
-      imgEl.src = vCfg.imagePath + '?t=' + Date.now();
+      loadCertificateImg(true);
     }
 
     function openCertLightbox() {
       const vCfg = getVarietyConfig(state.diagnosedId);
-      document.getElementById('ui-lb-img').src = vCfg.imagePath;
+      const srcToUse = activeCertSrc || getLocalizedCertPath(vCfg, state.lang);
+      const lbImg = document.getElementById('ui-lb-img');
+      lbImg.onerror = () => {
+        lbImg.onerror = null;
+        lbImg.src = vCfg.imagePath;
+      };
+      lbImg.src = srcToUse;
       document.getElementById('cert-lightbox').classList.add('open');
     }
 
@@ -2106,11 +2130,12 @@
 
     async function saveCertificateImage() {
       const vCfg = getVarietyConfig(state.diagnosedId);
-      const fileName = 'matsuura_strawberry_quest_' + vCfg.id + '.png';
+      const srcToSave = activeCertSrc || getLocalizedCertPath(vCfg, state.lang);
+      const langSuffix = (state.lang && state.lang !== 'ja') ? ('_' + state.lang) : '';
+      const fileName = 'matsuura_strawberry_quest_' + vCfg.id + langSuffix + '.png';
 
-      // aタグによるダウンロード実行（PC・Android・モダンiOS Safari対応）
       const a = document.createElement('a');
-      a.href = vCfg.imagePath;
+      a.href = srcToSave;
       a.download = fileName;
       document.body.appendChild(a);
       a.click();
@@ -2121,12 +2146,13 @@
       const vCfg = getVarietyConfig(state.diagnosedId);
       const d = dict();
       const vText = d.varieties[state.diagnosedId];
+      const srcToShare = activeCertSrc || getLocalizedCertPath(vCfg, state.lang);
+      const langSuffix = (state.lang && state.lang !== 'ja') ? ('_' + state.lang) : '';
 
       try {
-        // 画像ファイルをBlobとして取得し、対応端末なら画像付き共有を実行
-        const response = await fetch(vCfg.imagePath);
+        const response = await fetch(srcToShare);
         const blob = await response.blob();
-        const file = new File([blob], 'matsuura_quest_' + vCfg.id + '.png', { type: blob.type || 'image/png' });
+        const file = new File([blob], 'matsuura_quest_' + vCfg.id + langSuffix + '.png', { type: blob.type || 'image/png' });
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
@@ -2137,7 +2163,6 @@
           return;
         }
       } catch (e) {
-        // ファイル共有非対応またはユーザーキャンセル時はURL/テキスト共有にフォールバック
       }
 
       if (navigator.share) {
@@ -2149,8 +2174,7 @@
           });
         } catch (err) {}
       }
-    }
-
+    }   
     // ========================================================================
     // STEP 6：年齢別いちご狩りQUESTの選択
     // ========================================================================
